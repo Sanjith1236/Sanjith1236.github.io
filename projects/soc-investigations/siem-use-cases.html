@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SIEM Use Cases | SOC Investigations | Sanjith S</title>
+  <meta name="description" content="Evidence-based write-up of the InfoSecLabs SOC L1 Multi-Event Correlation Rules and Canary Detection lab.">
+  <meta name="theme-color" content="#0a0e13">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .report-hero { padding: clamp(36px,6vw,64px) 0 30px; border-bottom:1px solid var(--line); background:linear-gradient(180deg,rgba(61,220,132,.045),transparent); }
+    .crumbs { font: .8rem var(--mono); color:var(--muted); margin-bottom:18px; }
+    .crumbs a { color:var(--muted); text-decoration:none; }
+    .report-hero h1 { font-size:clamp(1.8rem,4vw,2.7rem); margin:10px 0; }
+    .report-hero p { color:var(--muted); max-width:76ch; }
+    .report-section { padding:clamp(32px,5vw,54px) 0; border-bottom:1px solid var(--line); }
+    .report-section h2 { margin-bottom:12px; }
+    .report-section h3 { color:var(--cyan); margin:22px 0 8px; }
+    .report-section p, .report-section li { color:var(--muted); }
+    .report-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+    .rule-card { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px; }
+    .rule-card .rule-id { color:var(--green); font: .78rem var(--mono); }
+    .rule-card h3 { margin:8px 0; }
+    .data-table { width:100%; border-collapse:collapse; margin:14px 0 20px; font: .86rem var(--mono); }
+    .data-table th,.data-table td { border:1px solid var(--line); padding:9px 10px; text-align:left; }
+    .data-table th { color:var(--cyan); background:var(--panel); }
+    .data-table td { color:var(--muted); }
+    .evidence-shot { margin:18px 0 28px; }
+    .evidence-shot img { display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:8px; }
+    .evidence-shot figcaption { color:var(--muted); font-size:.84rem; margin-top:8px; }
+    .callout { padding:14px 18px; border:1px solid var(--line); border-left:3px solid var(--green); border-radius:6px; background:var(--panel); color:var(--muted); }
+    .answer { color:var(--green)!important; font-family:var(--mono); }
+    .nav-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:22px; }
+    @media(max-width:800px){.report-grid{grid-template-columns:1fr}.data-table{font-size:.76rem;display:block;overflow-x:auto;white-space:nowrap}}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="../../index.html" aria-label="Sanjith S portfolio homepage"><span class="host">sanjith</span><span class="at">@</span>portfolio<span class="cur">_</span></a>
+      <a class="btn" href="index.html">← SOC investigations</a>
+    </div>
+  </header>
+  <main id="main">
+    <section class="report-hero">
+      <div class="container">
+        <div class="crumbs"><a href="../../index.html">~/portfolio</a> / <a href="index.html">soc-investigations</a> / siem-use-cases</div>
+        <p class="section-label">completed training lab / siem correlation</p>
+        <h1>Multi-Event Correlation Rules <span style="color:var(--green)">&amp; Canary Detection</span></h1>
+        <p>InfoSecLabs SOC L1 hands-on lab focused on applying three correlation rules to authentication, VPN, and file-share telemetry, then confirming the findings from the supplied evidence.</p>
+        <div class="nav-actions">
+          <a class="btn primary" href="https://infoseclabs.io/user/sanjith" target="_blank" rel="noopener noreferrer">InfoSecLabs profile ↗</a>
+          <a class="btn" href="index.html">← Back to SOC investigations</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="report-section">
+      <div class="container">
+        <p class="section-label">01 / lab-overview</p>
+        <h2>Objective and scope</h2>
+        <div class="grid cols-2">
+          <div class="card"><p><strong>Platform</strong></p><p>InfoSecLabs SOC Academy</p><p><strong>Lab</strong></p><p>SOC L1 Lab: Multi-Event Correlation Rules &amp; Canary Detection</p></div>
+          <div class="card"><p><strong>Case reference</strong></p><p class="answer">#SOC1-2026-SIEM02</p><p><strong>Completion status</strong></p><p class="answer">Solved · All findings confirmed</p></div>
+        </div>
+        <p style="margin-top:18px">The exercise required applying three predefined correlation rules to the provided lab data and identifying the account or client address associated with each rule.</p>
+        <div class="callout"><strong>Scope note:</strong> This report documents the completed exercise and the evidence visible in the supplied screenshots. It does not claim production-environment incident response, live threat containment, or actions that are not shown in the lab evidence.</div>
+      </div>
+    </section>
+
+    <section class="report-section">
+      <div class="container">
+        <p class="section-label">02 / detection-logic</p>
+        <h2>Correlation rules examined</h2>
+        <div class="report-grid">
+          <article class="rule-card"><div class="rule-id">CR-101</div><h3>Brute force followed by success</h3><p>Detects at least 10 failed logon events (EventCode 4625) for the same username and source IP within 10 minutes, followed by a successful logon (EventCode 4624) within five minutes of the last failure.</p></article>
+          <article class="rule-card"><div class="rule-id">CR-102</div><h3>Impossible travel (VPN)</h3><p>Compares consecutive successful VPN logins for each user and calculates travel speed from the distance and elapsed time. The rule fires when the calculated speed exceeds 900 km/h.</p></article>
+          <article class="rule-card"><div class="rule-id">CR-103</div><h3>Ransomware canary-file tampering</h3><p>Monitors EventCode 5145 on FS-01 for access to a canary file. WriteData or DELETE access triggers the rule; read-only access is ignored.</p></article>
+        </div>
+        <figure class="evidence-shot"><img src="evidence/siem-lab-correlation-rules.png" alt="InfoSecLabs evidence showing CR-101, CR-102 and CR-103 rule definitions and the authentication summary"><figcaption>Evidence 1 — Correlation rule definitions and the beginning of the DC-01 authentication summary.</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="report-section">
+      <div class="container">
+        <p class="section-label">03 / evidence-review</p>
+        <h2>Telemetry and log evidence</h2>
+        <h3>DC-01 authentication summary</h3>
+        <p>The supplied summary groups Windows Security events 4625 (failed logon) and 4624 (successful logon) by username, source IP, and logon type. The task asks which account satisfies CR-101.</p>
+        <figure class="evidence-shot"><img src="evidence/siem-lab-log-evidence.png" alt="InfoSecLabs evidence showing DC-01 authentication summary, VPN successful logins with GeoIP enrichment, and FS-01 file-share security log entries"><figcaption>Evidence 2 — Authentication summary, VPN login enrichment, and FS-01 EventCode 5145 records.</figcaption></figure>
+        <h3>VPN successful logins with GeoIP enrichment</h3>
+        <p>The lab provides login timestamps, usernames, source IPs, GeoIP city/country fields, and distance from the previous login. The evidence includes a 1,865 km distance for r.patel between the Istanbul and Frankfurt entries, with a 65-minute interval (07:55 to 09:05). This yields approximately 1,721 km/h, above the rule threshold of 900 km/h.</p>
+        <h3>FS-01 canary file access</h3>
+        <p>The file-share log records EventCode 5145 activity against a canary spreadsheet under the Finance share. The displayed entries include read access as well as WriteData and DELETE access associated with client 10.20.7.31.</p>
+      </div>
+    </section>
+
+    <section class="report-section">
+      <div class="container">
+        <p class="section-label">04 / findings</p>
+        <h2>Confirmed lab answers</h2>
+        <table class="data-table">
+          <thead><tr><th>Rule</th><th>Question</th><th>Confirmed answer</th></tr></thead>
+          <tbody>
+            <tr><td>CR-101</td><td>Which account triggers brute force followed by success?</td><td>j.morgan</td></tr>
+            <tr><td>CR-102</td><td>Which user triggers the impossible-travel rule?</td><td>r.patel</td></tr>
+            <tr><td>CR-103</td><td>From which client IP was the canary file tampered with?</td><td>10.20.7.31</td></tr>
+          </tbody>
+        </table>
+        <figure class="evidence-shot"><img src="evidence/siem-lab-findings.png" alt="InfoSecLabs findings report showing all three answers marked correct and all findings confirmed"><figcaption>Evidence 3 — Findings Report showing all three answers accepted and the lab marked solved.</figcaption></figure>
+        <div class="callout"><strong>Completion evidence:</strong> The platform's Findings Report shows all three answers with green confirmation indicators and displays “ALL FINDINGS CONFIRMED”. The lab header also shows “SOLVED”.</div>
+      </div>
+    </section>
+
+    <section class="report-section">
+      <div class="container">
+        <p class="section-label">05 / skills-and-tools</p>
+        <h2>Skills demonstrated in this exercise</h2>
+        <ul>
+          <li>Reading and correlating Windows authentication event IDs 4625 and 4624.</li>
+          <li>Grouping authentication events by username, IP address, and logon type.</li>
+          <li>Interpreting VPN login telemetry enriched with geographic information.</li>
+          <li>Applying a distance-and-time threshold to identify an impossible-travel alert condition.</li>
+          <li>Reviewing Windows file-share auditing (EventCode 5145) for canary-file write and delete activity.</li>
+          <li>Validating correlation-rule findings against supplied evidence.</li>
+        </ul>
+        <p><strong>Evidence visible in the lab:</strong> InfoSecLabs SIEM content-pack rule definitions, SPL-style summary output, VPN GeoIP-enriched records, and Windows file-share security events.</p>
+        <p><strong>Not claimed in this report:</strong> PCAP inspection, Wireshark analysis, malware-hash analysis, firewall changes, endpoint isolation, or remediation-ticket execution, because these actions are not established by the screenshots supplied for this lab.</p>
+      </div>
+    </section>
+
+    <section class="report-section">
+      <div class="container">
+        <p class="section-label">06 / reflection</p>
+        <h2>Key takeaway</h2>
+        <p>This lab demonstrates how a SOC analyst can correlate multiple related events instead of treating each log entry in isolation. Authentication failures followed by success, geographically inconsistent VPN logins, and file-share modification of a canary file each require different telemetry and correlation logic.</p>
+        <p class="callout">This is a training-platform exercise using the evidence provided by InfoSecLabs. The report records the lab's confirmed findings and does not represent a real-world security incident.</p>
+        <div class="nav-actions"><a class="btn primary" href="index.html">← Return to SOC investigations</a><a class="btn" href="https://infoseclabs.io/user/sanjith" target="_blank" rel="noopener noreferrer">View InfoSecLabs profile ↗</a></div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container footer-row"><span>&copy; 2026 Sanjith S</span><span>SOC learning &amp; investigation notes</span><a href="#main">back to top ↑</a></div></footer>
+</body>
+</html>
