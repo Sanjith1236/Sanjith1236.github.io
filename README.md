@@ -28,7 +28,7 @@ The investigation covers:
 
 The report includes supporting screenshots of correlation-rule definitions, log evidence, and investigation findings.
 
-**[View InfoSecLabs Profile](https://infoseclabs.io/user/sanjith)**
+[View InfoSecLabs Profile](https://infoseclabs.io/user/sanjith)
 ---
 
 ## Directory Structure
