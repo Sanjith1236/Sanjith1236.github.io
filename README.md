@@ -25,6 +25,14 @@ sanjith-cybersecurity-portfolio/
 │   ├── clamav.html                Case Study 03: Malware Analysis and Detection Using ClamAV (Linux, systemd)
 │   ├── vulnerability-assessment.html Case Study 04: Web Vulnerability Assessment & Penetration Testing (SQLi, XSS, Hijacking)
 │   └── cve-analysis.html          Case Study 05: CVE-2026-8206 Analysis & Demonstration (Kirki REST API, Mailpit)
+│   └── soc-investigations/
+│       ├── index.html              SOC Investigations landing page
+│       ├── README.md               SOC investigations overview
+│       ├── siem-use-cases.html     SIEM investigation report
+│       └── evidence/
+│           ├── siem-lab-correlation-rules.png
+│           ├── siem-lab-log-evidence.png
+│           └── siem-lab-findings.png
 ├── assets/
 │   ├── screenshots/               Genuine project evidence screenshots
 │   │   ├── honeypot-sentinel-overview.png
