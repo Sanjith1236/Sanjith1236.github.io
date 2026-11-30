@@ -9,6 +9,7 @@ Static, terminal-inspired cybersecurity portfolio built with **HTML5, CSS3, and 
 Network Intrusion Detection (Snort 3), Endpoint Protection (ClamAV), Threat Deception & Cloud Monitoring (AWS EC2), Vulnerability Assessment (OWASP Top 10), and CVE Exploit Analysis.
 
 SOC Investigations
+
 A dedicated section documenting completed SOC learning exercises, investigation methodologies, findings, and supporting lab evidence.
 
 - **[SOC Investigations — View All Reports](https://sanjith1236.github.io/projects/soc-investigations/)**
