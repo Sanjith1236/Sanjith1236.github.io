@@ -8,6 +8,26 @@ Static, terminal-inspired cybersecurity portfolio built with **HTML5, CSS3, and 
 ## Focus Areas
 Network Intrusion Detection (Snort 3), Endpoint Protection (ClamAV), Threat Deception & Cloud Monitoring (AWS EC2), Vulnerability Assessment (OWASP Top 10), and CVE Exploit Analysis.
 
+SOC Investigations
+A dedicated section documenting completed SOC learning exercises, investigation methodologies, findings, and supporting lab evidence.
+
+- **[SOC Investigations — View All Reports](https://sanjith1236.github.io/projects/soc-investigations/)**
+- **[SIEM Use Cases — Investigation Report](https://sanjith1236.github.io/projects/soc-investigations/siem-use-cases.html)**
+
+Published SIEM Investigation
+Multi-Event Correlation Rules & Canary Detection
+
+Completed as part of the InfoSecLabs SOC Analyst Level 1 learning path.
+
+The investigation covers:
+
+1. **CR-101 — Brute Force Followed by Success:** Analysis of Windows authentication events (4625 and 4624).
+2. **CR-102 — Impossible Travel (VPN):** Analysis of successful VPN login records with geographic enrichment.
+3. **CR-103 — Ransomware Canary File Tampering:** Analysis of Windows file-share security events (Event ID 5145).
+
+The report includes supporting screenshots of correlation-rule definitions, log evidence, and investigation findings.
+
+**[View InfoSecLabs Profile](https://infoseclabs.io/user/sanjith)**
 ---
 
 ## Directory Structure
