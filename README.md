@@ -27,7 +27,8 @@ The investigation covers:
 3. **CR-103 — Ransomware Canary File Tampering:** Analysis of Windows file-share security events (Event ID 5145).
 
 The report includes supporting screenshots of correlation-rule definitions, log evidence, and investigation findings.
-**[View InfoSecLabs Profile](https://infoseclabs.io/user/sanjith)**
+
+**[View InfoSecLabs Profile](https://infoseclabs.io/user/sanjith)******
 ---
 
 ## Directory Structure
