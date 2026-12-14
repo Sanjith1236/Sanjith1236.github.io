@@ -35,43 +35,34 @@ The report includes supporting screenshots of correlation-rule definitions, log 
 
 ```
 sanjith-cybersecurity-portfolio/
-├── index.html                     Home, About, Featured Projects, Technical Skills, Experience, Credentials, Learning, Contact
+├── index.html
 ├── css/
-│   └── style.css                  Terminal dark-theme styles, responsive layouts, evidence cards, and lightbox modal
+│   └── style.css
 ├── js/
-│   └── script.js                  Interactive hero terminal, mobile nav, copy-email helper, scroll spy, and screenshot lightbox
+│   └── script.js
 ├── projects/
-│   ├── honeypot.html              Case Study 01: AI-Assisted-Cyber-Deception-Security-Monitoring-Threat-Intelligence-Platform (AWS EC2, Sentinel, Decoys)
-│   ├── snort-ids.html             Case Study 02: Intrusion Detection Using Snort 3 IDS (Custom Rules, Hydra)
-│   ├── clamav.html                Case Study 03: Malware Analysis and Detection Using ClamAV (Linux, systemd)
-│   ├── vulnerability-assessment.html Case Study 04: Web Vulnerability Assessment & Penetration Testing (SQLi, XSS, Hijacking)
-│   └── cve-analysis.html          Case Study 05: CVE-2026-8206 Analysis & Demonstration (Kirki REST API, Mailpit)
+│   ├── honeypot.html
+│   ├── snort-ids.html
+│   ├── clamav.html
+│   ├── vulnerability-assessment.html
+│   ├── cve-analysis.html
 │   └── soc-investigations/
-│       ├── index.html              SOC Investigations landing page
-│       ├── README.md               SOC investigations overview
-│       ├── siem-use-cases.html     SIEM investigation report
+│       ├── index.html
+│       ├── README.md
+│       ├── siem-use-cases.html
+│       ├── tryhackme-soc-fundamentals.html
+│       ├── tryhackme-soc-l1-triage-reporting.html
 │       └── evidence/
 │           ├── siem-lab-correlation-rules.png
 │           ├── siem-lab-log-evidence.png
-│           └── siem-lab-findings.png
+│           ├── siem-lab-findings.png
+│           ├── tryhackme-soc-fundamentals-completed.png
+│           ├── tryhackme-soc-l1-alert-triage-completed.png
+│           └── tryhackme-soc-l1-alert-reporting-completed.png
 ├── assets/
-│   ├── screenshots/               Genuine project evidence screenshots
-│   │   ├── honeypot-sentinel-overview.png
-│   │   ├── honeypot-threat-intelligence-reports.png
-│   │   ├── honeypot-attacker-fingerprinting.png
-│   │   ├── honeypot-service-control.png
-│   │   ├── snort-ftp-brute-force-detection.png
-│   │   ├── snort-ssh-brute-force-detection.png
-│   │   ├── vapt-sql-injection-dump.png
-│   │   ├── vapt-reflected-xss.png
-│   │   ├── vapt-session-cookie-inspection.png
-│   │   ├── vapt-session-hijacking-poc.png
-│   │   ├── cve-2026-8206-rest-api-poc.png
-│   │   ├── cve-2026-8206-mailpit-reset-token.png
-│   │   └── cve-2026-8206-account-takeover.png
-│   └── images/                    Additional media assets
-├── EVIDENCE-CHECKLIST.md          Checklist of integrated evidence and remaining manual steps
-├── .nojekyll                      Prevents GitHub Pages Jekyll processing
+│   ├── screenshots/
+│   └── images/
+├── EVIDENCE-CHECKLIST.md
 └── README.md
 ```
 
