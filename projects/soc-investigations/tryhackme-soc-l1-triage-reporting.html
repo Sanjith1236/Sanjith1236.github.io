@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A practical SOC L1 learning report covering alert lifecycle, prioritisation, triage, reporting, escalation and communication through two completed TryHackMe rooms.">
+  <title>SOC L1 Alert Triage & Reporting | SOC Investigations</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .thm-report{--thm-bg:#0b1220;--thm-panel:#111c2e;--thm-line:#26364d;--thm-text:#e7edf5;--thm-muted:#a7b5c8;--thm-accent:#9be22d;color:var(--thm-text);max-width:1050px;margin:2rem auto;padding:clamp(1rem,3vw,2rem);font-family:inherit;line-height:1.7}
+    .thm-report *{box-sizing:border-box}.thm-report a{color:var(--thm-accent);text-decoration:none}.thm-report a:hover{text-decoration:underline}
+    .thm-report .eyebrow{color:var(--thm-accent);font-size:.82rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+    .thm-report h1,.thm-report h2,.thm-report h3{color:#f5f8fc;line-height:1.25}.thm-report h1{font-size:clamp(2rem,5vw,3rem);margin:.35rem 0}.thm-report h2{font-size:1.45rem;margin:0 0 .8rem}.thm-report h3{font-size:1.05rem;margin:.2rem 0 .45rem}
+    .thm-report p,.thm-report li{color:var(--thm-muted)}.thm-report .lead{font-size:1.08rem;max-width:850px}.thm-report .meta{display:flex;flex-wrap:wrap;gap:.55rem;margin:1rem 0 1.4rem}.thm-report .pill{border:1px solid var(--thm-line);border-radius:999px;padding:.25rem .7rem;color:var(--thm-muted);font-size:.82rem}
+    .thm-report .hero,.thm-report .panel{background:var(--thm-panel);border:1px solid var(--thm-line);border-radius:14px;padding:1.25rem;margin:1.1rem 0}.thm-report .hero{border-left:4px solid var(--thm-accent)}
+    .thm-report .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}.thm-report .tile{background:#0d1727;border:1px solid var(--thm-line);border-radius:12px;padding:1rem}.thm-report .tile p{margin:.25rem 0 0}
+    .thm-report ul,.thm-report ol{padding-left:1.25rem}.thm-report li{margin:.35rem 0}.thm-report .flow{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin:.9rem 0}.thm-report .step{background:#0d1727;border:1px solid var(--thm-line);border-radius:9px;padding:.55rem .75rem;color:var(--thm-text);font-size:.92rem}.thm-report .arrow{color:var(--thm-accent)}
+    .thm-report .evidence{width:100%;height:auto;display:block;border:1px solid var(--thm-line);border-radius:10px;margin:.7rem 0}.thm-report .note{font-size:.9rem;color:var(--thm-muted)}.thm-report .actions{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.1rem}.thm-report .button{display:inline-block;border:1px solid var(--thm-accent);border-radius:8px;padding:.55rem .85rem;font-weight:650}.thm-report .button.secondary{border-color:var(--thm-line);color:var(--thm-text)}.thm-report .footer{border-top:1px solid var(--thm-line);padding-top:1rem;margin-top:2rem;font-size:.88rem;color:var(--thm-muted)}
+    .thm-report table{width:100%;border-collapse:collapse;margin:.8rem 0}.thm-report th,.thm-report td{border:1px solid var(--thm-line);padding:.65rem;text-align:left;color:var(--thm-muted);vertical-align:top}.thm-report th{color:var(--thm-text);background:#0d1727}
+    @media(max-width:600px){.thm-report{margin:1rem auto;padding:1rem}.thm-report .flow{align-items:stretch;flex-direction:column}.thm-report .arrow{transform:rotate(90deg);text-align:center}.thm-report table{font-size:.88rem}}
+  </style>
+</head>
+<body>
+<main class="thm-report">
+  <nav class="note" aria-label="Breadcrumb"><a href="/">Portfolio Home</a> / <a href="/projects/soc-investigations/">SOC Investigations</a> / SOC L1 Alert Triage &amp; Reporting</nav>
+  <header class="hero">
+    <div class="eyebrow">TryHackMe · SOC L1 learning write-up</div>
+    <h1>SOC L1 Alert Triage &amp; Reporting</h1>
+    <p class="lead">A combined learning report covering the alert lifecycle, alert properties, prioritisation, investigation, classification, reporting, escalation and communication.</p>
+    <div class="meta"><span class="pill">Completed independently</span><span class="pill">12 / 12 tasks completed</span><span class="pill">2 TryHackMe rooms</span></div>
+    <div class="actions"><a class="button" href="https://tryhackme.com/room/socl1alerttriage" target="_blank" rel="noopener noreferrer">Alert Triage room ↗</a><a class="button" href="https://tryhackme.com/room/socl1alertreporting" target="_blank" rel="noopener noreferrer">Alert Reporting room ↗</a><a class="button secondary" href="/projects/soc-investigations/">Back to SOC Investigations</a></div>
+  </header>
+
+  <section class="panel">
+    <h2>1. Overview</h2>
+    <p>This report combines two connected TryHackMe rooms: <strong>SOC L1 Alert Triage</strong> and <strong>SOC L1 Alert Reporting</strong>. Together, they introduce the operational steps an L1 analyst follows after receiving an alert: understand its fields, take ownership, prioritise it, investigate the activity, record a verdict and report or escalate when needed.</p>
+    <p>The practical work was completed independently in TryHackMe's simulated SOC dashboard. This is training evidence, not production SOC experience.</p>
+  </section>
+
+  <section class="panel">
+    <h2>2. From events to alerts</h2>
+    <p>An event such as a login, process launch or file download is recorded by a system. Logs are forwarded to a security solution such as SIEM or EDR. Detection logic identifies activity that may require attention and generates an alert for an analyst to review.</p>
+    <div class="flow" aria-label="Event to alert workflow"><span class="step">Activity occurs</span><span class="arrow">→</span><span class="step">System records event</span><span class="arrow">→</span><span class="step">Logs reach SIEM / EDR</span><span class="arrow">→</span><span class="step">Detection creates alert</span></div>
+    <p>The room also introduced alert-management platforms, including SIEM, EDR/NDR, SOAR and IT service-management or ticketing systems.</p>
+  </section>
+
+  <section class="panel">
+    <h2>3. Understanding alert properties</h2>
+    <p>Before investigating, an analyst needs to understand the information attached to an alert. The room covered these common properties:</p>
+    <table>
+      <thead><tr><th>Property</th><th>Why it matters during triage</th></tr></thead>
+      <tbody>
+        <tr><td>Alert time</td><td>Shows when the alert was created; compare it with the underlying event time.</td></tr>
+        <tr><td>Alert name</td><td>Summarises the detection or activity identified by the rule.</td></tr>
+        <tr><td>Severity</td><td>Indicates urgency and helps determine investigation priority.</td></tr>
+        <tr><td>Status</td><td>Shows whether the alert is new, being investigated or resolved.</td></tr>
+        <tr><td>Verdict</td><td>Records the analyst's classification, such as True Positive or False Positive.</td></tr>
+        <tr><td>Assignee</td><td>Identifies who owns the alert and is responsible for its review.</td></tr>
+        <tr><td>Description and fields</td><td>Provide detection logic, context and values such as affected host or command line.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>4. Alert prioritisation</h2>
+    <p>The room presented a basic prioritisation approach for an alert queue:</p>
+    <ol>
+      <li><strong>Filter the queue:</strong> focus on new and unresolved alerts rather than alerts already being handled.</li>
+      <li><strong>Sort by severity:</strong> review critical and high-severity alerts before medium and low-severity alerts, following the organisation's procedures.</li>
+      <li><strong>Consider alert age:</strong> among comparable alerts, review older alerts before newer ones.</li>
+    </ol>
+    <p>Prioritisation helps an analyst decide what to review first when many alerts are waiting. Actual SOC procedures may vary by organisation.</p>
+  </section>
+
+  <section class="panel">
+    <h2>5. L1 alert triage workflow</h2>
+    <div class="grid">
+      <article class="tile"><h3>Initial actions</h3><p>Take ownership of the selected alert, assign it to yourself, change its status to In Progress and review its description and key indicators.</p></article>
+      <article class="tile"><h3>Investigation</h3><p>Identify the affected user, host or service; understand the reported activity; review surrounding events; and use available threat-intelligence resources where appropriate.</p></article>
+      <article class="tile"><h3>Final actions</h3><p>Decide whether the alert is a True Positive or False Positive, document the reasoning and evidence, and update the alert according to the lab workflow.</p></article>
+    </div>
+    <p>The triage room provided a simulated SOC dashboard and required the learner to prioritise and triage multiple alerts. The completion screenshot verifies that all six room tasks were completed.</p>
+  </section>
+
+  <section class="panel">
+    <h2>6. Alert reporting: the Five Ws</h2>
+    <p>A report should give the next analyst enough context to understand what happened without repeating the initial investigation from scratch. The room recommends using the Five Ws:</p>
+    <div class="grid">
+      <article class="tile"><h3>Who</h3><p>Which user, account or entity was involved?</p></article>
+      <article class="tile"><h3>What</h3><p>What action or sequence of events occurred?</p></article>
+      <article class="tile"><h3>When</h3><p>When did the suspicious activity begin and end?</p></article>
+      <article class="tile"><h3>Where</h3><p>Which device, IP address, system or website was involved?</p></article>
+      <article class="tile"><h3>Why</h3><p>What evidence and reasoning support the analyst's verdict?</p></article>
+    </div>
+    <p>A useful report preserves the investigation context, supports escalation and makes the analyst's reasoning clear to the person receiving the case.</p>
+  </section>
+
+  <section class="panel">
+    <h2>7. Escalation and communication</h2>
+    <p>Escalation is appropriate when an alert indicates a major attack, requires remediation or deeper investigation, involves external communication, or remains unclear to the L1 analyst. The room's general dashboard workflow is:</p>
+    <ol>
+      <li>Move the alert to In Progress and perform the initial analysis.</li>
+      <li>Write an alert report and set an appropriate intermediate verdict.</li>
+      <li>If further review is needed, assign the alert to the L2 analyst according to the team's procedure.</li>
+      <li>Provide the report and supporting context so L2 can continue the investigation.</li>
+    </ol>
+    <p>The communication scenarios also emphasised following escalation contacts when a critical alert is not acknowledged, using a trusted alternative channel when a user's account may be compromised, informing L2 during alert surges, and promptly reporting a suspected missed detection or a logging problem.</p>
+  </section>
+
+  <section class="panel">
+    <h2>8. Combined L1 workflow</h2>
+    <div class="flow" aria-label="Combined L1 workflow"><span class="step">Receive alert</span><span class="arrow">→</span><span class="step">Review properties</span><span class="arrow">→</span><span class="step">Prioritise</span><span class="arrow">→</span><span class="step">Investigate</span><span class="arrow">→</span><span class="step">Classify</span><span class="arrow">→</span><span class="step">Document</span><span class="arrow">→</span><span class="step">Close or escalate</span></div>
+    <p>This sequence connects the two rooms into one practical learning model. The exact steps, status names and escalation paths should always follow the organisation's approved playbooks.</p>
+  </section>
+
+  <section class="panel">
+    <h2>9. My key takeaways</h2>
+    <ul>
+      <li>Alert severity, age, status and ownership all matter when selecting what to investigate.</li>
+      <li>Taking ownership and updating status makes alert handling visible to the rest of the SOC team.</li>
+      <li>A verdict should be supported by alert context and relevant surrounding evidence.</li>
+      <li>Five-W reporting helps preserve findings and makes handover to L2 more effective.</li>
+      <li>Escalating uncertainty is preferable to closing an alert without sufficient understanding.</li>
+      <li>Clear communication is part of incident handling, not an optional extra.</li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>10. Completion evidence</h2>
+    <h3>SOC L1 Alert Triage</h3>
+    <p>The screenshot shows 100% completion, with all six tasks marked complete.</p>
+    <img class="evidence" src="evidence/tryhackme-soc-l1-alert-triage-completed.png" alt="TryHackMe SOC L1 Alert Triage room showing 100 percent completion and all six tasks checked">
+    <h3>SOC L1 Alert Reporting</h3>
+    <p>The screenshot shows 100% completion, with all six tasks marked complete.</p>
+    <img class="evidence" src="evidence/tryhackme-soc-l1-alert-reporting-completed.png" alt="TryHackMe SOC L1 Alert Reporting room showing 100 percent completion and all six tasks checked">
+    <p class="note">These screenshots verify completion of the two rooms. They are not presented as screenshots of the individual simulated alerts or report submissions.</p>
+  </section>
+
+  <section class="panel">
+    <h2>11. References</h2>
+    <ul>
+      <li><a href="https://tryhackme.com/room/socl1alerttriage" target="_blank" rel="noopener noreferrer">TryHackMe — SOC L1 Alert Triage</a></li>
+      <li><a href="https://tryhackme.com/room/socl1alertreporting" target="_blank" rel="noopener noreferrer">TryHackMe — SOC L1 Alert Reporting</a></li>
+    </ul>
+    <p class="note">This is an independent learning summary of the TryHackMe training rooms. TryHackMe owns its course content and platform.</p>
+  </section>
+
+  <footer class="footer"><a href="/projects/soc-investigations/">← Return to SOC Investigations</a><br>Prepared for the cybersecurity learning portfolio of Sanjith S.</footer>
+</main>
+</body>
+</html>
