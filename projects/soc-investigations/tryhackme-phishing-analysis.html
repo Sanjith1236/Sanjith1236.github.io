@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A learning write-up covering email structure, email headers and bodies, phishing indicators, link manipulation, tracking pixels, credential harvesting and suspicious attachments through two completed TryHackMe rooms.">
+  <title>Phishing Email Analysis | SOC Investigations</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .thm-report{--thm-panel:#111c2e;--thm-line:#26364d;--thm-text:#e7edf5;--thm-muted:#a7b5c8;--thm-accent:#9be22d;color:var(--thm-text);max-width:1050px;margin:2rem auto;padding:clamp(1rem,3vw,2rem);font-family:inherit;line-height:1.7}
+    .thm-report *{box-sizing:border-box}.thm-report a{color:var(--thm-accent);text-decoration:none}.thm-report a:hover{text-decoration:underline}
+    .thm-report .eyebrow{color:var(--thm-accent);font-size:.82rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+    .thm-report h1,.thm-report h2,.thm-report h3{color:#f5f8fc;line-height:1.25}.thm-report h1{font-size:clamp(2rem,5vw,3rem);margin:.35rem 0}.thm-report h2{font-size:1.45rem;margin:0 0 .8rem}.thm-report h3{font-size:1.05rem;margin:.2rem 0 .45rem}
+    .thm-report p,.thm-report li{color:var(--thm-muted)}.thm-report .lead{font-size:1.08rem;max-width:850px}.thm-report .meta{display:flex;flex-wrap:wrap;gap:.55rem;margin:1rem 0 1.4rem}.thm-report .pill{border:1px solid var(--thm-line);border-radius:999px;padding:.25rem .7rem;color:var(--thm-muted);font-size:.82rem}
+    .thm-report .hero,.thm-report .panel{background:var(--thm-panel);border:1px solid var(--thm-line);border-radius:14px;padding:1.25rem;margin:1.1rem 0}.thm-report .hero{border-left:4px solid var(--thm-accent)}
+    .thm-report .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}.thm-report .tile{background:#0d1727;border:1px solid var(--thm-line);border-radius:12px;padding:1rem}.thm-report .tile p{margin:.25rem 0 0}
+    .thm-report ul,.thm-report ol{padding-left:1.25rem}.thm-report li{margin:.35rem 0}.thm-report .flow{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin:.9rem 0}.thm-report .step{background:#0d1727;border:1px solid var(--thm-line);border-radius:9px;padding:.55rem .75rem;color:var(--thm-text);font-size:.92rem}.thm-report .arrow{color:var(--thm-accent)}
+    .thm-report .evidence{width:100%;height:auto;display:block;border:1px solid var(--thm-line);border-radius:10px;margin:.7rem 0}.thm-report .note{font-size:.9rem;color:var(--thm-muted)}.thm-report .actions{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.1rem}.thm-report .button{display:inline-block;border:1px solid var(--thm-accent);border-radius:8px;padding:.55rem .85rem;font-weight:650}.thm-report .button.secondary{border-color:var(--thm-line);color:var(--thm-text)}.thm-report .footer{border-top:1px solid var(--thm-line);padding-top:1rem;margin-top:2rem;font-size:.88rem;color:var(--thm-muted)}
+    @media(max-width:600px){.thm-report{margin:1rem auto;padding:1rem}.thm-report .flow{align-items:stretch;flex-direction:column}.thm-report .arrow{transform:rotate(90deg);text-align:center}}
+  </style>
+</head>
+<body>
+<main class="thm-report">
+  <nav class="note" aria-label="Breadcrumb"><a href="/">Portfolio Home</a> / <a href="/projects/soc-investigations/">SOC Investigations</a> / Phishing Email Analysis</nav>
+  <header class="hero">
+    <div class="eyebrow">TryHackMe · SOC learning write-up</div>
+    <h1>Phishing Email Analysis</h1>
+    <p class="lead">A combined learning report covering the structure and delivery of email, header and body inspection, phishing indicators, suspicious links, tracking pixels, credential-harvesting techniques and attachment-based lures.</p>
+    <div class="meta"><span class="pill">2 rooms completed independently</span><span class="pill">15 / 15 tasks completed</span><span class="pill">TryHackMe · Phishing Analysis module</span></div>
+    <div class="actions"><a class="button" href="https://tryhackme.com/room/phishingemails1tryoe" target="_blank" rel="noopener noreferrer">Phishing Analysis Fundamentals ↗</a><a class="button" href="https://tryhackme.com/room/phishingemails2rytmuv" target="_blank" rel="noopener noreferrer">Phishing Emails in Action ↗</a><a class="button secondary" href="/projects/soc-investigations/">Back to SOC Investigations</a></div>
+  </header>
+
+  <section class="panel">
+    <h2>1. Overview</h2>
+    <p>I independently completed two TryHackMe rooms in the Phishing Analysis module: <strong>Phishing Analysis Fundamentals</strong> and <strong>Phishing Emails in Action</strong>. Together, these rooms introduced the components of an email and provided guided analysis of suspicious email samples.</p>
+    <p>The first room focused on understanding email structure and inspecting message data. The second built on those fundamentals by examining phishing examples that used impersonation, urgency, shortened links, tracking pixels, credential-harvesting pages and suspicious attachments.</p>
+    <p class="note">This is a summary of platform-based learning and simulated analysis exercises. It is not a claim of professional phishing-response experience or analysis of live organisational email incidents.</p>
+  </section>
+
+  <section class="panel">
+    <h2>2. Room 1 — Phishing Analysis Fundamentals</h2>
+    <p><strong>Completion:</strong> 100% · 7 of 7 tasks</p>
+    <p>This room established the technical foundations needed to understand and inspect suspicious emails.</p>
+    <div class="grid">
+      <article class="tile"><h3>Email address structure</h3><p>Recognising the username and domain components and why the actual sender domain matters when reviewing an email.</p></article>
+      <article class="tile"><h3>Email delivery</h3><p>Understanding SMTP for sending, POP3 for downloading messages, IMAP for synchronising mailboxes, and DNS lookups during delivery.</p></article>
+      <article class="tile"><h3>Email headers</h3><p>Reviewing fields such as From, To, Reply-To, Subject and Date, and using raw message source to inspect additional metadata.</p></article>
+      <article class="tile"><h3>Email body and attachments</h3><p>Comparing plain-text and HTML email content, examining message source, and understanding MIME attachment fields and Base64-encoded content.</p></article>
+      <article class="tile"><h3>Types of phishing</h3><p>Distinguishing spam, phishing, spear phishing, whaling, smishing and vishing.</p></article>
+      <article class="tile"><h3>Safe analysis</h3><p>Understanding why suspicious URLs and IP addresses should be defanged and why links or attachments should not be opened casually.</p></article>
+    </div>
+    <h3 style="margin-top:1.2rem">Email inspection workflow</h3>
+    <div class="flow" aria-label="Email inspection workflow"><span class="step">Review sender and recipient</span><span class="arrow">→</span><span class="step">Inspect headers and routing data</span><span class="arrow">→</span><span class="step">Examine body and HTML source</span><span class="arrow">→</span><span class="step">Review attachment metadata</span><span class="arrow">→</span><span class="step">Record indicators safely</span></div>
+    <p class="note">The room included hands-on inspection of sample email files and message source. This report describes the exercise topics and workflow rather than publishing room answers or flags.</p>
+    <p><a href="https://tryhackme.com/room/phishingemails1tryoe" target="_blank" rel="noopener noreferrer">View Phishing Analysis Fundamentals on TryHackMe ↗</a></p>
+  </section>
+
+  <section class="panel">
+    <h2>3. Room 2 — Phishing Emails in Action</h2>
+    <p><strong>Completion:</strong> 100% · 8 of 8 tasks</p>
+    <p>This room applied the email-analysis foundations to a series of phishing samples. The exercises demonstrated how attackers combine trusted brand names, deceptive sender details, urgency, links and attachments to influence recipients.</p>
+    <div class="grid">
+      <article class="tile"><h3>Cancel Your Order</h3><p>PayPal-themed impersonation, a mismatch between the displayed sender identity and actual address, branded HTML, and a shortened link concealing its destination.</p></article>
+      <article class="tile"><h3>Track Your Package</h3><p>A shipping-notification lure using sender spoofing, a deceptive tracking link and an embedded tracking pixel.</p></article>
+      <article class="tile"><h3>Download Document Here</h3><p>A multi-stage redirection scenario impersonating document-sharing services and leading to a fake sign-in page designed for credential harvesting.</p></article>
+      <article class="tile"><h3>Your Account Is on Hold</h3><p>A Netflix-themed billing lure using urgency, brand impersonation and a PDF attachment containing an embedded link.</p></article>
+      <article class="tile"><h3>Your Recent Purchase</h3><p>An Apple-themed purchase notification using a spoofed identity, BCC recipient handling and a suspicious document-template attachment.</p></article>
+      <article class="tile"><h3>Scheduled Shipment</h3><p>A DHL-themed shipping lure involving an Excel attachment, inconsistent document details and a link attempting to launch an executable.</p></article>
+    </div>
+    <p class="note">The room also included an introduction and conclusion task. The examples above describe the scenarios presented in the room; they are not represented as separate real-world investigations conducted outside the training environment.</p>
+    <p><a href="https://tryhackme.com/room/phishingemails2rytmuv" target="_blank" rel="noopener noreferrer">View Phishing Emails in Action on TryHackMe ↗</a></p>
+  </section>
+
+  <section class="panel">
+    <h2>4. Indicators and analysis concepts covered</h2>
+    <ul>
+      <li><strong>Sender mismatch:</strong> compare the display name with the actual sender address and domain.</li>
+      <li><strong>Brand impersonation:</strong> treat familiar logos and visual design as untrusted until the sender and destination are verified.</li>
+      <li><strong>Urgency and pressure:</strong> account suspension, unexpected purchases and expiring documents can be used to prompt rushed action.</li>
+      <li><strong>Link manipulation:</strong> shortened URLs and redirect chains can hide the final destination.</li>
+      <li><strong>Tracking pixels:</strong> remote images can be used to notify a sender that a message has been opened.</li>
+      <li><strong>Credential harvesting:</strong> fake sign-in pages can imitate trusted services to collect credentials.</li>
+      <li><strong>Attachment risks:</strong> unexpected PDFs, document templates and spreadsheets may contain embedded links or lead to further execution stages.</li>
+      <li><strong>Message-source inspection:</strong> header and HTML source can expose information that is not obvious in the rendered email.</li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>5. My key takeaways</h2>
+    <ul>
+      <li>The display name shown in an inbox is not enough to establish who sent an email; the actual sender address and domain need review.</li>
+      <li>Header metadata and raw message source provide useful context that may not be visible in the normal email view.</li>
+      <li>Links should be inspected safely before interaction, especially when shortened or hidden behind buttons.</li>
+      <li>Phishing can rely on attachments as well as direct links, and a blank or minimal email body does not make an attachment safe.</li>
+      <li>Branding, urgency, spelling and formatting are useful clues, but no single indicator should determine the verdict by itself.</li>
+      <li>Suspicious indicators should be recorded clearly so that another analyst can understand the reasoning and supporting evidence.</li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>6. Completion evidence</h2>
+    <p>Both screenshots show the respective TryHackMe room at 100% completion, with the room tasks marked complete.</p>
+    <h3>Phishing Analysis Fundamentals — 7 / 7 tasks</h3>
+    <img class="evidence" src="evidence/tryhackme-phishing-analysis-fundamentals-completed.png" alt="TryHackMe Phishing Analysis Fundamentals room showing 100 percent completion and completed tasks">
+    <h3>Phishing Emails in Action — 8 / 8 tasks</h3>
+    <img class="evidence" src="evidence/tryhackme-phishing-emails-in-action-completed.png" alt="TryHackMe Phishing Emails in Action room showing 100 percent completion and completed tasks">
+    <p class="note">These screenshots verify room completion. The report summarises the topics and scenarios covered by the rooms; it does not claim that the screenshots independently prove every individual analysis step.</p>
+  </section>
+
+  <section class="panel">
+    <h2>7. References</h2>
+    <ul>
+      <li><a href="https://tryhackme.com/room/phishingemails1tryoe" target="_blank" rel="noopener noreferrer">TryHackMe — Phishing Analysis Fundamentals</a></li>
+      <li><a href="https://tryhackme.com/room/phishingemails2rytmuv" target="_blank" rel="noopener noreferrer">TryHackMe — Phishing Emails in Action</a></li>
+      <li><a href="https://tryhackme.com/module/phishing" target="_blank" rel="noopener noreferrer">TryHackMe — Phishing Analysis module</a></li>
+    </ul>
+    <p class="note">This is an independent learning summary based on the TryHackMe training rooms. TryHackMe owns its course content and platform.</p>
+  </section>
+
+  <footer class="footer"><a href="/projects/soc-investigations/">← Return to SOC Investigations</a><br>Prepared for the cybersecurity learning portfolio of Sanjith S.</footer>
+</main>
+</body>
+</html>
