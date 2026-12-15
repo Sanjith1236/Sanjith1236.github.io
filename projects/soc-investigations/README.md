@@ -24,6 +24,8 @@ Completed rooms:
 | [SOC Fundamentals](https://tryhackme.com/room/socfundamentals) | 100% |
 | [SOC L1 Alert Triage](https://tryhackme.com/room/socl1alerttriage) | 100% |
 | [SOC L1 Alert Reporting](https://tryhackme.com/room/socl1alertreporting) | 100% |
+| [Phishing Analysis Fundamentals](https://tryhackme.com/room/phishingemails1tryoe) | 100% |
+| [Phishing Emails in Action](https://tryhackme.com/room/phishingemails2rytmuv) | 100% |
 
 > **Note:** These are platform-based learning activities and simulated exercises. They represent practical training, not professional SOC employment or production incident-response experience.
 
