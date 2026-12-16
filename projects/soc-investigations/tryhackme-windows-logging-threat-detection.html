@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Windows Logging &amp; Threat Detection | SOC Investigations | Sanjith S</title>
+  <meta name="description" content="TryHackMe learning report covering Windows logging for SOC and Windows Threat Detection 1, with room completion evidence.">
+  <meta name="theme-color" content="#0a0e13">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .report-hero { padding:clamp(36px,6vw,64px) 0 30px; border-bottom:1px solid var(--line); background:linear-gradient(180deg,rgba(61,220,132,.045),transparent); }
+    .crumbs { font:.8rem var(--mono); color:var(--muted); margin-bottom:18px; }
+    .crumbs a { color:var(--muted); text-decoration:none; }
+    .report-hero h1 { font-size:clamp(1.8rem,4vw,2.7rem); margin:10px 0; }
+    .report-hero p { color:var(--muted); max-width:78ch; }
+    .report-section { padding:clamp(32px,5vw,54px) 0; border-bottom:1px solid var(--line); }
+    .report-section h2 { margin-bottom:12px; }
+    .report-section h3 { color:var(--cyan); margin:22px 0 8px; }
+    .report-section p,.report-section li { color:var(--muted); }
+    .room-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .room-card,.topic-card { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px; }
+    .room-card .room-status { color:var(--green); font:.78rem var(--mono); }
+    .evidence-shot { margin:18px 0 28px; }
+    .evidence-shot img { display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:8px; }
+    .evidence-shot figcaption { color:var(--muted); font-size:.84rem; margin-top:8px; }
+    .callout { padding:14px 18px; border:1px solid var(--line); border-left:3px solid var(--green); border-radius:6px; background:var(--panel); color:var(--muted); }
+    .nav-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:22px; }
+    @media(max-width:760px){.room-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="../../index.html" aria-label="Sanjith S portfolio homepage"><span class="host">sanjith</span><span class="at">@</span>portfolio<span class="cur">_</span></a>
+      <a class="btn" href="index.html">← SOC investigations</a>
+    </div>
+  </header>
+  <main id="main">
+    <section class="report-hero">
+      <div class="container">
+        <div class="crumbs"><a href="../../index.html">~/portfolio</a> / <a href="index.html">soc-investigations</a> / windows-logging-threat-detection</div>
+        <p class="section-label">tryhackme / completed-training / windows-defence</p>
+        <h1>Windows Logging <span style="color:var(--green)">&amp; Threat Detection</span></h1>
+        <p>A combined learning report for two completed TryHackMe rooms covering Windows security logging and common initial-access methods. The page records the room topics and completion evidence supplied from the platform.</p>
+        <div class="nav-actions">
+          <a class="btn primary" href="https://tryhackme.com/room/windowsloggingforsoc" target="_blank" rel="noopener noreferrer">Windows Logging for SOC ↗</a>
+          <a class="btn" href="https://tryhackme.com/room/windowsthreatdetection1" target="_blank" rel="noopener noreferrer">Windows Threat Detection 1 ↗</a>
+          <a class="btn" href="index.html">← Back to SOC investigations</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="report-section">
+      <div class="container">
+        <p class="section-label">01 / completed-rooms</p>
+        <h2>Training overview</h2>
+        <div class="room-grid">
+          <article class="room-card">
+            <div class="room-status">COMPLETED · 100%</div>
+            <h3>Windows Logging for SOC</h3>
+            <p>Room description: “Start your Windows monitoring journey by learning how to use system logs to detect threats.”</p>
+            <p><strong>Platform task sections shown:</strong> What Is Logged; Security Log: Authentication; Security Log: User Management; Sysmon: Process Monitoring; Sysmon: Files and Network; PowerShell: Logging Commands.</p>
+            <p><a href="https://tryhackme.com/room/windowsloggingforsoc" target="_blank" rel="noopener noreferrer">Open TryHackMe room ↗</a></p>
+          </article>
+          <article class="room-card">
+            <div class="room-status">COMPLETED · 100%</div>
+            <h3>Windows Threat Detection 1</h3>
+            <p>Room description: “Explore common Initial Access methods on Windows and learn how to detect them.”</p>
+            <p><strong>Platform task sections shown:</strong> Intro to Initial Access; Initial Access via RDP; Initial Access via Phishing; Continuing Phishing Topic; Initial Access via USB.</p>
+            <p><a href="https://tryhackme.com/room/windowsthreatdetection1" target="_blank" rel="noopener noreferrer">Open TryHackMe room ↗</a></p>
+          </article>
+        </div>
+        <p class="callout" style="margin-top:18px"><strong>Scope:</strong> This is a training summary based on the room descriptions, visible task headings, and completion screenshots. It does not claim that a real endpoint was monitored, that production logs were collected, or that a live incident was detected or contained.</p>
+      </div>
+    </section>
+
+    <section class="report-section">
+      <div class="container">
+        <p class="section-label">02 / windows-logging</p>
+        <h2>Windows Logging for SOC</h2>
+        <p>This room introduced the use of Windows system logs as a source of security-monitoring information. The completed task list shown on the platform covers these areas:</p>
+        <div class="room-grid">
+          <article class="topic-card"><h3>Windows event logging</h3><p>Understanding what is logged and how Windows logs can support security monitoring.</p></article>
+          <article class="topic-card"><h3>Security log: authentication</h3><p>Authentication-related records as a source of evidence when reviewing login activity.</p></article>
+          <article class="topic-card"><h3>Security log: user management</h3><p>User-management activity recorded in the Windows Security log.</p></article>
+          <article class="topic-card"><h3>Sysmon process monitoring</h3><p>Process-related telemetry and its role in endpoint visibility.</p></article>
+          <article class="topic-card"><h3>Sysmon files and network</h3><p>File and network activity covered by the room's Sysmon section.</p></article>
+          <article class="topic-card"><h3>PowerShell logging</h3><p>Logging associated with PowerShell commands.</p></article>
+        </div>
+        <figure class="evidence-shot">
+          <img src="evidence/tryhackme-windows-logging-for-soc-completed.png" alt="TryHackMe Windows Logging for SOC room showing 100 percent completion and completed task sections">
+          <figcaption>Evidence 1 — TryHackMe Windows Logging for SOC. The screenshot shows 100% room completion and the completed task headings.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="report-section">
+      <div class="container">
+        <p class="section-label">03 / windows-threat-detection</p>
+        <h2>Windows Threat Detection 1</h2>
+        <p>This room focused on common Windows initial-access methods and how defenders can approach their detection. The completed task list shown on the platform includes:</p>
+        <ul>
+          <li>Introduction to initial access.</li>
+          <li>Initial access via Remote Desktop Protocol (RDP).</li>
+          <li>Initial access via phishing.</li>
+          <li>A continuing phishing topic.</li>
+          <li>Initial access via USB.</li>
+        </ul>
+        <p>The room's description frames these as common initial-access methods on Windows. This write-up records the topics covered by the completed room; it does not add unverified event IDs, detection rules, commands, or investigation results.</p>
+        <figure class="evidence-shot">
+          <img src="evidence/tryhackme-windows-threat-detection-1-completed.png" alt="TryHackMe Windows Threat Detection 1 room showing 100 percent completion and completed task sections">
+          <figcaption>Evidence 2 — TryHackMe Windows Threat Detection 1. The screenshot shows 100% room completion and the completed task headings.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="report-section">
+      <div class="container">
+        <p class="section-label">04 / learning-summary</p>
+        <h2>Learning takeaways</h2>
+        <ul>
+          <li>Windows Security logs and Sysmon are relevant sources of endpoint security telemetry.</li>
+          <li>Authentication and user-management records can provide context for reviewing account activity.</li>
+          <li>Process, file, network, and PowerShell logging provide different views of activity on a Windows host.</li>
+          <li>RDP, phishing, and removable USB media are initial-access topics covered by the threat-detection room.</li>
+          <li>Effective detection depends on understanding which telemetry source may provide evidence for a particular activity.</li>
+        </ul>
+        <p class="callout"><strong>Evidence and accuracy note:</strong> The screenshots confirm that both rooms reached 100% completion. They show room-level task headings, not the detailed answers or every action performed inside each task. This report therefore avoids presenting unverified commands, event IDs, alert rules, or findings as completed practical work.</p>
+        <div class="nav-actions">
+          <a class="btn primary" href="index.html">← Return to SOC investigations</a>
+          <a class="btn" href="https://tryhackme.com/room/windowsloggingforsoc" target="_blank" rel="noopener noreferrer">TryHackMe room links ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container footer-row"><span>&copy; 2026 Sanjith S</span><span>SOC learning &amp; investigation notes</span><a href="#main">back to top ↑</a></div></footer>
+</body>
+</html>
