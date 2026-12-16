@@ -26,6 +26,8 @@ Completed rooms:
 | [SOC L1 Alert Reporting](https://tryhackme.com/room/socl1alertreporting) | 100% |
 | [Phishing Analysis Fundamentals](https://tryhackme.com/room/phishingemails1tryoe) | 100% |
 | [Phishing Emails in Action](https://tryhackme.com/room/phishingemails2rytmuv) | 100% |
+| [Windows Logging for SOC](https://tryhackme.com/room/windowsloggingforsoc) | 100% |
+| [Windows Threat Detection 1](https://tryhackme.com/room/windowsthreatdetection1) | 100% |
 
 > **Note:** These are platform-based learning activities and simulated exercises. They represent practical training, not professional SOC employment or production incident-response experience.
 
