@@ -33,7 +33,7 @@
         <div class="crumbs"><a href="../index.html">home</a> / <a href="../index.html#projects">projects</a> / snort-ids</div>
         <p class="section-label">case study 02 / 05</p>
         <h1>Intrusion Detection Using Snort 3 IDS</h1>
-        <p class="summary">Custom Snort 3 rules that detect controlled SSH and FTP brute-force activity, validated through alerts and security logs.</p>
+        <p class="summary">A controlled network-intrusion-detection lab using custom Snort 3 rules to identify rapid SSH and FTP authentication attempts, then validate alerts against generated traffic.</p>
         <dl class="cs-meta">
           <div><dt>Category</dt><dd>Network intrusion detection and alert validation</dd></div>
           <div><dt>Year</dt><dd>2026</dd></div>
@@ -47,17 +47,21 @@
       <nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#overview">Project overview</a></li><li><a href="#problem">Problem statement</a></li><li><a href="#objective">Objective</a></li><li><a href="#tech">Technologies and tools</a></li><li><a href="#architecture">System architecture</a></li><li><a href="#method">Implementation methodology</a></li><li><a href="#workflow">Detection / testing workflow</a></li><li><a href="#results">Results and validation</a></li><li><a href="#learning">Challenges and learning</a></li><li><a href="#evidence">Screenshots and evidence</a></li><li><a href="#repo">Repository</a></li></ol></nav>
       <div class="cs-main">
 <section id="overview" aria-labelledby="overview-h"><h2 id="overview-h"><span class="n">01</span>Project overview</h2>
-<p>I configured Snort 3 as an intrusion detection system on Linux, wrote custom detection rules for suspicious SSH and FTP authentication activity, generated controlled brute-force traffic with Hydra, and validated that the rules produced alerts and security log entries.</p>
-<p>SSH was configured on a non-default port. The workflow covers intrusion detection, traffic analysis, event logging and investigation.</p>
-</section>
+<p>I configured Snort 3 as a network intrusion detection sensor in an isolated Linux lab. I created custom rules for suspicious SSH and FTP authentication activity, generated controlled test traffic with Hydra, and reviewed the resulting alerts and packet metadata.</p>
+<p>The SSH service used a non-default port (2222), while FTP used port 21. This provided a practical way to validate that the detection logic matched the intended service traffic rather than relying only on default-port assumptions.</p>
+<div class="callout info"><strong class="label">What this demonstrates</strong><p>Network IDS configuration, custom rule writing, threshold-based detection, controlled alert generation, and first-level alert validation. The activity was performed in a private lab, not against production systems.</p></div></section>
 
 <section id="problem" aria-labelledby="problem-h"><h2 id="problem-h"><span class="n">02</span>Problem statement</h2>
-<p>SSH and FTP are common targets for credential guessing. A SOC analyst needs detections that turn a flood of failed authentication attempts into an alert that can be triaged. Out-of-the-box rule sets do not always match a specific environment (for example a service on a non-default port), so custom rules and proof that they fire are needed.</p>
-</section>
+<p>Repeated authentication attempts can indicate password guessing or automated credential attacks. A network sensor needs rules that identify suspicious patterns and produce useful alerts for triage. Custom rules also need to account for the actual service configuration, including services listening on non-standard ports.</p></section>
 
 <section id="objective" aria-labelledby="objective-h"><h2 id="objective-h"><span class="n">03</span>Objective</h2>
-<p>Configure network monitoring and custom rules to identify suspicious authentication activity targeting SSH and FTP, and validate that the detections work.</p>
-</section>
+<ul>
+<li>Configure Snort 3 to inspect traffic in an isolated test network.</li>
+<li>Write custom rules for rapid SSH and FTP authentication attempts.</li>
+<li>Generate controlled test traffic and verify the expected signatures trigger.</li>
+<li>Review alert metadata, source and destination details, and rule identifiers.</li>
+<li>Consider rule thresholds and false-positive behaviour during triage.</li>
+</ul></section>
 
 <section id="tech" aria-labelledby="tech-h"><h2 id="tech-h"><span class="n">04</span>Technologies and tools</h2>
 <table class="tech-table"><thead><tr><th>Tool</th><th>Use</th></tr></thead><tbody>
@@ -104,21 +108,21 @@
 </section>
 
 <section id="results" aria-labelledby="results-h"><h2 id="results-h"><span class="n">08</span>Results and validation</h2>
-<p>The custom Snort 3 detection rules were validated in live terminal runs against controlled Hydra simulations:</p>
+<p>Both custom rules were exercised using controlled Hydra simulations in the private lab network.</p>
 <ul>
-<li><strong>FTP Brute-Force Alert Validation:</strong> Custom rule SID <code>1000008:1</code> triggered immediately upon detecting rapid authentication bursts, generating log alerts: <code>[**] [1:1000008:1] "FTP Brute Force Attack Detected" [**]</code> for connections between <code>192.168.1.28</code> and <code>192.168.1.9:21</code>.</li>
-<li><strong>SSH Brute-Force Alert Validation (Non-Standard Port):</strong> Custom rule SID <code>1000006:1</code> fired consistently for connections targeting non-default port 2222, generating alerts: <code>[**] [1:1000006:1] "Possible SSH Brute Force Attack" [**]</code> for traffic from <code>192.168.1.28</code> to <code>192.168.1.9:2222</code>.</li>
-<li><strong>Fidelity:</strong> Both rules successfully isolated rapid brute-force connection streams while preserving full TCP header data (IP ID, window size, TCP options) for subsequent forensic triage.</li>
+<li><strong>FTP detection:</strong> Rule SID <code>1000008:1</code> generated the expected “FTP Brute Force Attack Detected” alert for the test traffic targeting port 21.</li>
+<li><strong>SSH detection:</strong> Rule SID <code>1000006:1</code> generated the expected “Possible SSH Brute Force Attack” alert for traffic targeting SSH on port 2222.</li>
+<li><strong>Alert review:</strong> The generated records provided rule identifiers and network-flow details for manual inspection.</li>
 </ul>
-</section>
+<p class="used-in">The validation confirms that the rules triggered in the tested lab scenarios. It does not establish a production false-positive rate or universal detection coverage.</p></section>
 
 <section id="learning" aria-labelledby="learning-h"><h2 id="learning-h"><span class="n">09</span>Challenges and learning</h2>
 <ul>
-<li><strong>Port Independence in Detection:</strong> Real-world adversaries frequently scan and attack services moved to non-standard ports (such as SSH on port 2222). Rules must be engineered to detect protocol anomalies or specified port ranges rather than assuming default ports.</li>
-<li><strong>Threshold Tuning:</strong> Balancing alert sensitivity to detect automated credential stuffing while preventing false positives from intermittent legitimate login failures.</li>
-<li><strong>Correlating Log Telemetry:</strong> Connecting Snort alerts directly to packet attributes and authentication failure patterns constitutes the core workflow of effective SOC alert triage.</li>
-</ul>
-</section>
+<li><strong>Port-aware detection:</strong> Monitoring SSH on port 2222 reinforced the need to match rules to the real service configuration.</li>
+<li><strong>Threshold tuning:</strong> Alert thresholds need to distinguish bursts of automated attempts from occasional legitimate failures.</li>
+<li><strong>Alert context:</strong> A signature is only the start of triage; source, destination, protocol, timing, and related authentication logs help an analyst assess the event.</li>
+<li><strong>Controlled validation:</strong> Reproducing activity in an isolated lab makes it possible to test rule behaviour without targeting unrelated systems.</li>
+</ul></section>
 
 <section id="evidence" aria-labelledby="evidence-h"><h2 id="evidence-h"><span class="n">10</span>Screenshots and evidence</h2>
 <p>The following terminal captures verify live alert generation from custom Snort 3 rules during simulated brute-force testing.</p>
