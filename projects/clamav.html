@@ -33,7 +33,7 @@
         <div class="crumbs"><a href="../index.html">home</a> / <a href="../index.html#projects">projects</a> / clamav</div>
         <p class="section-label">case study 03 / 05</p>
         <h1>Malware Analysis and Detection Using ClamAV</h1>
-        <p class="summary">Linux endpoint monitoring that scans new or modified files with ClamAV, automatically quarantines suspected malware, and records structured security events.</p>
+        <p class="summary">A Linux endpoint-monitoring project that watches selected directories, scans new or changed files with ClamAV, isolates detections, and records events for review.</p>
         <dl class="cs-meta">
           <div><dt>Category</dt><dd>Endpoint security and malware detection automation</dd></div>
           <div><dt>Year</dt><dd>2026</dd></div>
@@ -47,23 +47,21 @@
       <nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#overview">Project overview</a></li><li><a href="#problem">Problem statement</a></li><li><a href="#objective">Objective</a></li><li><a href="#tech">Technologies and tools</a></li><li><a href="#architecture">System architecture</a></li><li><a href="#method">Implementation methodology</a></li><li><a href="#workflow">Detection / testing workflow</a></li><li><a href="#results">Results and validation</a></li><li><a href="#learning">Challenges and learning</a></li><li><a href="#evidence">Implementation &amp; verification</a></li><li><a href="#repo">Repository</a></li></ol></nav>
       <div class="cs-main">
 <section id="overview" aria-labelledby="overview-h"><h2 id="overview-h"><span class="n">01</span>Project overview</h2>
-<p>This project implements Linux-based malware detection with an automated response pipeline. Newly created or modified files in designated system directories are automatically scanned, suspected malicious binaries are quarantined into an isolated location, and security events are logged. Continuous monitoring is managed via Bash scripting and persistent systemd service automation.</p>
-</section>
+<p>I built a Linux endpoint-monitoring workflow that connects file-change monitoring with ClamAV scanning and a quarantine action. The goal was to move beyond manually running antivirus scans and demonstrate a repeatable detection-to-containment process on a Linux host.</p>
+<p>A Bash monitoring script detects files added or changed in selected locations, invokes the ClamAV scanning service, and records the outcome. When a test file is identified as infected, the workflow moves it to a designated quarantine location and logs the event. A systemd unit keeps the monitor running as a background service.</p>
+<div class="callout info"><strong class="label">What this demonstrates</strong><p>Linux endpoint monitoring, signature-based malware detection, basic automated containment, service management, and event logging. Detection is based on ClamAV signatures; this is not a claim of behavioural or machine-learning malware detection.</p></div></section>
 
 <section id="problem" aria-labelledby="problem-h"><h2 id="problem-h"><span class="n">02</span>Problem statement</h2>
-<p>Files that appear on an endpoint (downloads, uploads, temporary dropped files) may be malicious, and manual on-demand scanning does not keep pace with active threats. Security operations require an automated, persistent endpoint daemon that immediately inspects new or modified files, neutralizes suspected malware through automated quarantine, and generates structured audit trails for incident response.</p>
-</section>
+<p>On an endpoint, suspicious files can appear through downloads, transfers, or application activity. Relying only on manual scans can delay detection. This lab explores how file monitoring and signature-based scanning can be connected so that selected paths are checked automatically and detections are recorded for investigation.</p></section>
 
 <section id="objective" aria-labelledby="objective-h"><h2 id="objective-h"><span class="n">03</span>Objective</h2>
-<p>Implement Linux-based malware detection and automated response for newly created or modified files.</p>
 <ul>
-<li>Automate periodic antivirus signature updates via FreshClam.</li>
-<li>Leverage the ClamAV daemon (clamd) for low-overhead, resident file scanning.</li>
-<li>Develop a Bash monitoring engine to detect file modification events in target directories.</li>
-<li>Implement automated containment that relocates malicious files to an isolated quarantine directory.</li>
-<li>Run the entire pipeline as a resilient systemd background service with persistent event logging.</li>
-</ul>
-</section>
+<li>Keep ClamAV signature databases updated through FreshClam.</li>
+<li>Use the ClamAV daemon (clamd) for file scanning.</li>
+<li>Monitor designated directories for new or modified files.</li>
+<li>Move confirmed test detections into a controlled quarantine location.</li>
+<li>Record scan and containment events and manage the monitor with systemd.</li>
+</ul></section>
 
 <section id="tech" aria-labelledby="tech-h"><h2 id="tech-h"><span class="n">04</span>Technologies and tools</h2>
 <table class="tech-table"><thead><tr><th>Tool</th><th>Use</th></tr></thead><tbody>
@@ -111,21 +109,22 @@
 </section>
 
 <section id="results" aria-labelledby="results-h"><h2 id="results-h"><span class="n">08</span>Results and validation</h2>
-<p>The automated endpoint protection pipeline was verified on Linux:</p>
+<p>The workflow was tested on a Linux lab host using a recognised antivirus test file and the project's monitored paths.</p>
 <ul>
-<li><strong>Automated Detection:</strong> Monitored directories were evaluated with known test files; ClamAV reliably identified threat signatures and reported infection statuses.</li>
-<li><strong>Automated Containment:</strong> Identified test files were moved out of user-accessible paths into the secure quarantine directory with permissions revoked.</li>
-<li><strong>Reliable Persistence:</strong> Verified continuous daemon uptime and automated recovery using systemd service management.</li>
+<li><strong>File-change monitoring:</strong> Verified that the monitoring process detected files created or changed within the configured locations.</li>
+<li><strong>Detection:</strong> ClamAV returned an infected verdict for the designated test file, demonstrating signature-based detection.</li>
+<li><strong>Containment:</strong> The script moved the detected test file into the configured quarantine location and recorded the action.</li>
+<li><strong>Service operation:</strong> The systemd-managed monitor was configured to run in the background and start with the system.</li>
 </ul>
-</section>
+<p class="used-in">These are functional validation outcomes, not a measured malware-detection rate or a claim that every unknown threat will be detected.</p></section>
 
 <section id="learning" aria-labelledby="learning-h"><h2 id="learning-h"><span class="n">09</span>Challenges and learning</h2>
 <ul>
-<li><strong>Detection Without Response is Incomplete:</strong> Detecting malware without immediate automated quarantine leaves an unacceptable window of exposure for endpoint compromise.</li>
-<li><strong>Signature Freshness:</strong> Maintaining an automated update cadence via FreshClam is essential to ensure detection efficacy against newly emerging malware strains.</li>
-<li><strong>Service Reliability:</strong> Running automated Bash monitoring pipelines as native systemd units ensures standard Linux process supervision, automatic restart on failure, and consolidated logging via journalctl.</li>
-</ul>
-</section>
+<li><strong>Detection and response are separate stages:</strong> A scan result must be interpreted correctly before a file is moved or isolated.</li>
+<li><strong>Signature maintenance matters:</strong> FreshClam keeps the signature database current, but signature-based tools cannot guarantee detection of every new or modified threat.</li>
+<li><strong>Safe quarantine handling:</strong> Quarantine paths and permissions must prevent accidental execution while preserving evidence for later review.</li>
+<li><strong>Operational reliability:</strong> systemd provides a standard way to start, supervise, and inspect a persistent Linux service.</li>
+</ul></section>
 
 <section id="evidence" aria-labelledby="evidence-h"><h2 id="evidence-h"><span class="n">10</span>Implementation &amp; verification</h2>
 <p>The complete implementation logic, Bash monitoring automation, and systemd service unit configurations are open-source and publicly verifiable on GitHub.</p>
